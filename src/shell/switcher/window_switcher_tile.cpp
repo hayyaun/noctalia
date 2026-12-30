@@ -191,12 +191,15 @@ void WindowSwitcherTile::applyPreviewRadius() {
   const float radius = std::max(0.0F, Style::scaledRadiusXl(m_contentScale) - Style::spaceXs * m_contentScale);
   if (m_previewHost != nullptr) {
     m_previewHost->setRadius(radius);
+    m_previewHost->setPreserveCircularCaps(false);
   }
   if (m_thumbnail != nullptr) {
     m_thumbnail->setRadius(radius);
+    m_thumbnail->setPreserveCircularCaps(false);
   }
   if (m_toneOverlay != nullptr) {
     m_toneOverlay->setRadius(radius);
+    m_toneOverlay->setPreserveCircularCaps(false);
   }
 }
 
@@ -333,6 +336,7 @@ bool WindowSwitcherTile::refreshIcon(Renderer& renderer) {
     m_fallbackGlyph->setVisible(true);
     return false;
   }
+  m_icon->setIsAppIcon(true);
   m_icon->setAppIconColorization(m_appIconColorizeTint);
   bool ready = false;
   if (hasRawPixels) {

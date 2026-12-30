@@ -330,6 +330,7 @@ void PolkitPanel::doUpdate(Renderer& renderer) {
     m_iconResolved = true;
     resolveIcon(renderer, request);
   }
+  m_icon->setIsAppIcon(m_iconIsAppIcon);
   m_icon->setAppIconColorization(
       m_config != nullptr
           ? effectiveShellAppIconColorizationTint(

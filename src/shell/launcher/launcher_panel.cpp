@@ -433,6 +433,7 @@ namespace {
         return false;
       }
 
+      m_image->setIsAppIcon(m_isAppIcon);
       m_image->setAppIconColorization(m_isAppIcon ? m_style.appIconColorizeTint : std::nullopt);
 
       const bool ready = m_image->setSourceFile(renderer, m_iconPath, {.targetSize = m_iconTargetSize, .mipmap = true});
@@ -463,9 +464,9 @@ namespace {
             );
       m_row->setFill(colors.fill);
       if (m_reorderTarget) {
-        m_row->setBorder(colorSpecFromRole(ColorRole::Primary), Style::focusRingWidth);
+        m_row->setBorder(colorSpecFromRole(ColorRole::Primary), Style::dragHighlightWidth);
       } else if (m_selected) {
-        m_row->setBorder(focusRingColorSpec(), Style::focusRingWidth);
+        m_row->setBorder(focusRingColorSpec(), Style::focusRingWidth());
       } else {
         m_row->clearBorder();
       }
@@ -689,6 +690,7 @@ namespace {
         return false;
       }
 
+      m_image->setIsAppIcon(m_isAppIcon);
       m_image->setAppIconColorization(m_isAppIcon ? m_style.appIconColorizeTint : std::nullopt);
 
       const bool ready = m_image->setSourceFile(renderer, m_iconPath, {.targetSize = m_iconTargetSize, .mipmap = true});
@@ -721,9 +723,9 @@ namespace {
             );
       m_col->setFill(m_style.startMenu && !m_selected && !m_hovered ? scaleAlpha(colors.fill, 0.35F) : colors.fill);
       if (m_reorderTarget) {
-        m_col->setBorder(colorSpecFromRole(ColorRole::Primary), Style::focusRingWidth);
+        m_col->setBorder(colorSpecFromRole(ColorRole::Primary), Style::dragHighlightWidth);
       } else if (m_selected) {
-        m_col->setBorder(focusRingColorSpec(), Style::focusRingWidth);
+        m_col->setBorder(focusRingColorSpec(), Style::focusRingWidth());
       } else {
         m_col->clearBorder();
       }

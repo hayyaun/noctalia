@@ -617,6 +617,7 @@ namespace shell::dock {
           .height = iSize,
           .configure = [&renderer, &source, iconPath, iconOptions = dockIconSourceOptions(cfg),
                         &shell = deps.model.config.config().shell, &cfg](Image& image) {
+            image.setIsAppIcon(true);
             image.setAppIconColorization(effectiveShellAppIconColorizationTint(shell, cfg.colorizeIcons));
             if (source) {
               image.setSourceRaw(

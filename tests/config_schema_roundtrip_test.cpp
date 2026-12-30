@@ -512,6 +512,7 @@ location = "https://example.invalid/bad"
     };
     c.accessibility.uiScale = 1.25F;
     c.shell.buttonBorders = false;
+    c.shell.focusRingWidth = 1.5F;
     c.shell.showCloseButtons = false;
     c.shell.fontFamily = "Inter";
     c.shell.lang = "en_US";
@@ -525,7 +526,12 @@ location = "https://example.invalid/bad"
     c.shell.avatarPath = "/home/u/face.png";
     c.shell.circularAvatar = false;
     c.shell.settingsWindowTranslucent = true;
+    c.shell.buttonBorderOpacity = 0.25F;
+    c.shell.inputBorderOpacity = 0.5F;
+    c.shell.popupBorderOpacity = 0.75F;
+    c.shell.cardBorderOpacity = 0.0F;
     c.shell.animation.speed = 1.5F;
+    c.shell.cornerSmoothing = 0.65F;
     c.shell.shadow.direction = ShadowDirection::UpLeft;
     c.shell.panel.transparencyMode = PanelTransparencyMode::Glass;
     c.shell.panel.floatingLayer = "top";
@@ -556,6 +562,7 @@ location = "https://example.invalid/bad"
     };
     c.shell.keyboardLayout.customLabels = {{"English (US)", "US"}, {"German", "DE"}};
     c.shell.appIconSource = AppIconSource::WINDOW;
+    c.shell.appIconShape = AppIconShape::SQUIRCLE;
     c.shell.windowSwitcher.style = ShellConfig::WindowSwitcherStyle::Compact;
     c.shell.windowSwitcher.mru = true;
     c.shell.windowSwitcher.showCaption = false;
@@ -657,6 +664,35 @@ location = "https://example.invalid/bad"
       readInto(t, r, calendarRemindersSchema(), "calendar.reminders", d);
       TEST_CHECK(r.defaultLeadMinutes == 1440);
     }
+    // Focus outlines stay visible and are bounded by the Settings slider.
+    {
+      ShellConfig shell{};
+      Diagnostics d;
+      TEST_CHECK(shell.focusRingWidth == 2.0F);
+      readInto(toml::parse("focus_ring_width = 0.0"), shell, shellSchema(), "shell", d);
+      TEST_CHECK(shell.focusRingWidth == 1.0F);
+      readInto(toml::parse("focus_ring_width = 9.0"), shell, shellSchema(), "shell", d);
+      TEST_CHECK(shell.focusRingWidth == 4.0F);
+    }
+    // Each ordinary outline opacity has the same independent 0..1 range.
+    {
+      ShellConfig defaults{};
+      TEST_CHECK(defaults.buttonBorderOpacity == 1.0F);
+      TEST_CHECK(defaults.inputBorderOpacity == 1.0F);
+      TEST_CHECK(defaults.cardBorderOpacity == 1.0F);
+      TEST_CHECK(defaults.popupBorderOpacity == 1.0F);
+      auto t = toml::parse(
+          "button_border_opacity = -2.0\ninput_border_opacity = 3.0\n"
+          "card_border_opacity = 0.25\npopup_border_opacity = 0.5"
+      );
+      ShellConfig shell{};
+      Diagnostics d;
+      readInto(t, shell, shellSchema(), "shell", d);
+      TEST_CHECK(shell.buttonBorderOpacity == 0.0F);
+      TEST_CHECK(shell.inputBorderOpacity == 1.0F);
+      TEST_CHECK(shell.cardBorderOpacity == 0.25F);
+      TEST_CHECK(shell.popupBorderOpacity == 0.5F);
+    }
     // sound_volume above the max clamps to 1.0.
     {
       auto t = toml::parse("sound_volume = 2.5");
@@ -729,6 +765,31 @@ location = "https://example.invalid/bad"
       Diagnostics dZero;
       readInto(explicitZero, zero, lockscreenSchema(), "lockscreen", dZero);
       TEST_CHECK(zero.gracePeriodSeconds == 0);
+    }
+    // The corner radius scale remains backwards-compatible and accepts larger radii.
+    {
+      ShellConfig s{};
+      TEST_CHECK(s.cornerRadiusScale == 1.0F);
+      Diagnostics d;
+      readInto(toml::parse("corner_radius_scale = 3.5"), s, shellSchema(), "shell", d);
+      TEST_CHECK(s.cornerRadiusScale == 3.5F);
+      readInto(toml::parse("corner_radius_scale = 9.0"), s, shellSchema(), "shell", d);
+      TEST_CHECK(s.cornerRadiusScale == 4.0F);
+      readInto(toml::parse("corner_radius_scale = -1.0"), s, shellSchema(), "shell", d);
+      TEST_CHECK(s.cornerRadiusScale == 0.0F);
+    }
+    // Corner smoothing is opt-in and clamped without affecting the radius scale.
+    {
+      ShellConfig s{};
+      TEST_CHECK(s.cornerSmoothing == 0.0F);
+      auto t = toml::parse("corner_smoothing = 2.0");
+      Diagnostics d;
+      readInto(t, s, shellSchema(), "shell", d);
+      TEST_CHECK(s.cornerSmoothing == 1.0F);
+      TEST_CHECK(s.cornerRadiusScale == 1.0F);
+      auto low = toml::parse("corner_smoothing = -1.0");
+      readInto(low, s, shellSchema(), "shell", d);
+      TEST_CHECK(s.cornerSmoothing == 0.0F);
     }
     // Clipboard history count accepts large text-heavy histories but still has
     // an explicit config ceiling.
@@ -1239,6 +1300,8 @@ widget_spacing = 8
   const Config probe = makeProbe();
   const toml::table serialized = config_export::serialize(probe);
   TEST_CHECK(Config{}.shell.appIconSource == AppIconSource::DESKTOP);
+  TEST_CHECK(Config{}.shell.appIconShape == AppIconShape::ORIGINAL);
+  TEST_CHECK(serialized["shell"]["app_icon_shape"].value<std::string>() == std::optional<std::string>{"squircle"});
   TEST_CHECK(serialized["shell"]["app_icon_source"].value<std::string>() == std::optional<std::string>{"window"});
 
   {

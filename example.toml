@@ -10,7 +10,13 @@ font_scale            = 1.0
 high_contrast         = false
 
 [shell]
-corner_radius_scale   = 1.0          # 0 = square, 1 = default, 2 = extra rounded
+corner_radius_scale   = 1.0          # 0 = square, 1 = default, 4 = extra rounded
+focus_ring_width      = 2.0          # 1 to 4 logical px; 2 = default
+button_border_opacity = 1.0         # 0 transparent, 1 original outline opacity
+input_border_opacity  = 1.0         # 0 transparent, 1 original outline opacity
+popup_border_opacity  = 1.0         # 0 transparent, 1 original outline opacity
+card_border_opacity   = 1.0         # 0 transparent, 1 original outline opacity
+corner_smoothing      = 0.0          # 0 = circular corners, 1 = squircle-like corners
 font_family           = ""           # empty = system font (GTK font-name), else sans-serif
 time_format           = "{:%H:%M}"  # default shell UI time format
 date_format           = "%A, %x"    # default shell UI date format
@@ -28,6 +34,7 @@ settings_expand_all_groups = false   # expand every group on Settings pages by d
 # settings_window_translucent = false  # translucent settings window background
 show_location         = true         # hide weather location text in shell UI when false
 app_icon_source       = "desktop"    # desktop | window; dock, taskbar and window switcher
+app_icon_shape        = "original"   # original | squircle; application artwork only
 # app_icon_color      = "on_surface" # shared ColorSpec tint; enable colorize_icons per component
 clipboard_enabled     = true         # false disables clipboard panel, history, and compositor clipboard hooks
 clipboard_history_max_entries = 100 # unpinned history cap (10–10000); pinned entries are extra

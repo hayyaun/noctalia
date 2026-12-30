@@ -706,6 +706,7 @@ void ScreenTimeTab::doUpdate(Renderer& renderer) {
                                         : std::nullopt;
   for (auto& row : m_appRows) {
     if (row.icon != nullptr) {
+      row.icon->setIsAppIcon(true);
       row.icon->setAppIconColorization(tint);
     }
   }

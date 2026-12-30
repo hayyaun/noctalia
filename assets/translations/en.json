@@ -1733,6 +1733,10 @@
         }
       },
       "shell": {
+        "app-icon-shape": {
+          "original": "Original",
+          "squircle": "Squircle"
+        },
         "app-icon-source": {
           "desktop": "Desktop Entry",
           "window": "Window"
@@ -1991,6 +1995,10 @@
           "description": "Recolor application icons across the shell to match the active palette",
           "label": "Colorize App Icons"
         },
+        "app-icon-shape": {
+          "description": "Clip application artwork to a shared soft square without changing its colors or source. Status icons and other images keep their original shape.",
+          "label": "App Icon Shape"
+        },
         "app-icon-source": {
           "description": "Prefer window-provided artwork or the desktop entry's themed icon in the dock, taskbar, and window switcher",
           "label": "App Icon Source"
@@ -1999,9 +2007,17 @@
           "description": "Choose a palette from the bundled catalog",
           "label": "Built-In Palette"
         },
+        "button-border-opacity": {
+          "description": "Multiply the opacity of ordinary button outlines without changing their focus or selected appearance",
+          "label": "Button Border Opacity"
+        },
         "button-borders": {
           "description": "Draw outlines around buttons throughout the shell",
           "label": "Button Borders"
+        },
+        "card-border-opacity": {
+          "description": "Multiply the opacity of section card outlines without changing their backgrounds",
+          "label": "Card Border Opacity"
         },
         "card-borders": {
           "description": "Draw outlines around section cards inside panels and the settings window",
@@ -2015,6 +2031,10 @@
         "corner-roundness": {
           "description": "Scale corner radius across shell UI containers and controls",
           "label": "Corner Roundness"
+        },
+        "corner-smoothing": {
+          "description": "Blend rounded controls into a squircle-like profile while preserving square corners and intentionally circular shapes",
+          "label": "Corner Smoothing"
         },
         "custom-palette": {
           "description": "Choose a palette from ~/.config/noctalia/palettes/",
@@ -2034,11 +2054,19 @@
           "description": "Make all shell text larger or smaller without changing icons or spacing",
           "label": "Font Scale"
         },
+        "focus-ring-width": {
+          "description": "Set focus outline thickness in logical pixels; ordinary borders are unchanged",
+          "label": "Focus Ring Width"
+        },
         "global-shadow-alpha": {
           "description": "Global surface shadow opacity"
         },
         "global-shadow-direction": {
           "description": "Direction the shadow is cast from surfaces"
+        },
+        "input-border-opacity": {
+          "description": "Multiply the opacity of text field and select trigger outlines without changing focus or error indicators",
+          "label": "Input Border Opacity"
         },
         "input-borders": {
           "description": "Draw outlines around text fields and other inputs throughout the shell",
@@ -2056,6 +2084,10 @@
         "palette-source": {
           "description": "Where to derive the color palette from",
           "label": "Palette Source"
+        },
+        "popup-border-opacity": {
+          "description": "Multiply the opacity of popup and dropdown outlines",
+          "label": "Popup Border Opacity"
         },
         "popup-borders": {
           "description": "Draw outlines around popups and dropdowns",

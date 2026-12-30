@@ -206,10 +206,21 @@ namespace settings::registry {
       ));
     }
     entries.push_back(makeEntry(
+        SettingsSection::Appearance, "interface", tr("settings.schema.appearance.corner-smoothing.label"),
+        tr("settings.schema.appearance.corner-smoothing.description"), {"shell", "corner_smoothing"},
+        sliderFor(cfg.shell.cornerSmoothing, noctalia::config::schema::kUnitRange, false),
+        "corner shape squircle superellipse smoothing"
+    ));
+    entries.push_back(makeEntry(
         SettingsSection::Appearance, "interface", tr("settings.schema.appearance.app-icon-source.label"),
         tr("settings.schema.appearance.app-icon-source.description"), {"shell", "app_icon_source"},
         enumSelect(kAppIconSources, cfg.shell.appIconSource),
         "application icons window desktop theme dock taskbar switcher"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Appearance, "interface", tr("settings.schema.appearance.app-icon-shape.label"),
+        tr("settings.schema.appearance.app-icon-shape.description"), {"shell", "app_icon_shape"},
+        enumSelect(kAppIconShapes, cfg.shell.appIconShape), "application icons squircle shape mask dock launcher"
     ));
     {
       const ColorSpec pickerColor = *effectiveShellAppIconColorizationTint(cfg.shell, true);
@@ -257,9 +268,27 @@ namespace settings::registry {
         ToggleSetting{cfg.shell.buttonBorders}, "button outline border flat minimal"
     ));
     entries.push_back(makeEntry(
+        SettingsSection::Appearance, "borders", tr("settings.schema.appearance.button-border-opacity.label"),
+        tr("settings.schema.appearance.button-border-opacity.description"), {"shell", "button_border_opacity"},
+        sliderFor(cfg.shell.buttonBorderOpacity, noctalia::config::schema::kUnitRange, false),
+        "button outline alpha opacity"
+    ));
+    entries.push_back(makeEntry(
         SettingsSection::Appearance, "borders", tr("settings.schema.appearance.input-borders.label"),
         tr("settings.schema.appearance.input-borders.description"), {"shell", "input_borders"},
         ToggleSetting{cfg.shell.inputBorders}, "input text box field outline border flat minimal"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Appearance, "borders", tr("settings.schema.appearance.focus-ring-width.label"),
+        tr("settings.schema.appearance.focus-ring-width.description"), {"shell", "focus_ring_width"},
+        sliderFor(cfg.shell.focusRingWidth, noctalia::config::schema::kFocusRingWidthRange, false),
+        "focus keyboard outline accessibility thickness"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Appearance, "borders", tr("settings.schema.appearance.input-border-opacity.label"),
+        tr("settings.schema.appearance.input-border-opacity.description"), {"shell", "input_border_opacity"},
+        sliderFor(cfg.shell.inputBorderOpacity, noctalia::config::schema::kUnitRange, false),
+        "input outline alpha opacity"
     ));
     entries.push_back(makeEntry(
         SettingsSection::Appearance, "borders", tr("settings.schema.appearance.popup-borders.label"),
@@ -267,9 +296,21 @@ namespace settings::registry {
         ToggleSetting{cfg.shell.popupBorders}, "popup menu dropdown outline border flat minimal"
     ));
     entries.push_back(makeEntry(
+        SettingsSection::Appearance, "borders", tr("settings.schema.appearance.popup-border-opacity.label"),
+        tr("settings.schema.appearance.popup-border-opacity.description"), {"shell", "popup_border_opacity"},
+        sliderFor(cfg.shell.popupBorderOpacity, noctalia::config::schema::kUnitRange, false),
+        "popup outline alpha opacity"
+    ));
+    entries.push_back(makeEntry(
         SettingsSection::Appearance, "borders", tr("settings.schema.appearance.card-borders.label"),
         tr("settings.schema.appearance.card-borders.description"), {"shell", "card_borders"},
         ToggleSetting{cfg.shell.cardBorders}, "card section outline border flat minimal"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Appearance, "borders", tr("settings.schema.appearance.card-border-opacity.label"),
+        tr("settings.schema.appearance.card-border-opacity.description"), {"shell", "card_border_opacity"},
+        sliderFor(cfg.shell.cardBorderOpacity, noctalia::config::schema::kUnitRange, false),
+        "card outline alpha opacity"
     ));
     entries.push_back(makeEntry(
         SettingsSection::Appearance, "effects", tr("settings.schema.shared.shadow-direction.label"),

@@ -1130,6 +1130,13 @@ constexpr EnumOption<AppIconSource> kAppIconSources[] = {
     {AppIconSource::DESKTOP, "desktop", "settings.options.shell.app-icon-source.desktop"},
 };
 
+enum class AppIconShape : std::uint8_t { ORIGINAL, SQUIRCLE };
+
+constexpr EnumOption<AppIconShape> kAppIconShapes[] = {
+    {AppIconShape::ORIGINAL, "original", "settings.options.shell.app-icon-shape.original"},
+    {AppIconShape::SQUIRCLE, "squircle", "settings.options.shell.app-icon-shape.squircle"},
+};
+
 struct ShellConfig {
   struct AnimationConfig {
     bool enabled = true;
@@ -1343,11 +1350,17 @@ struct ShellConfig {
   };
 
   float cornerRadiusScale = 1.0F;
+  float focusRingWidth = 2.0F;
+  float cornerSmoothing = 0.0F;
   bool buttonBorders = true;
+  float buttonBorderOpacity = 1.0F;
   bool inputBorders = true;
+  float inputBorderOpacity = 1.0F;
   bool popupBorders = true;
+  float popupBorderOpacity = 1.0F;
   bool popupShadows = true;
   bool cardBorders = true;
+  float cardBorderOpacity = 1.0F;
   bool showCloseButtons = true;
   std::string fontFamily; // empty = system font (gtk-font-name), else fontconfig sans-serif
   std::string lang;       // empty = auto-detect from $LC_ALL/$LC_MESSAGES/$LANG
@@ -1379,6 +1392,7 @@ struct ShellConfig {
   bool settingsWindowTranslucent = false;
   bool showLocation = true;
   AppIconSource appIconSource = AppIconSource::DESKTOP;
+  AppIconShape appIconShape = AppIconShape::ORIGINAL;
   std::optional<ColorSpec> appIconColor;
   bool launchAppsAsSystemdServices = false;
   std::string launchAppsCustomCommand;

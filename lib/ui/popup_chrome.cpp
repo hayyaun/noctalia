@@ -104,7 +104,8 @@ namespace popup_chrome {
     auto shadowNode = std::make_unique<RectNode>();
     shadowNode->setStyle(
         surface_shadow::style(
-            shadow, backgroundOpacity, surface_shadow::Shape{.radius = Radii{radius, radius, radius, radius}}
+            shadow, backgroundOpacity,
+            surface_shadow::Shape{.radius = Radii{radius, radius, radius, radius}, .preserveCircularCaps = false}
         )
     );
     const auto offset = shadowDirectionOffset(shadow.direction);
@@ -119,6 +120,7 @@ namespace popup_chrome {
   Box* addCardBackground(Node& parent, const Geometry& geometry, float contentScale) {
     auto box = ui::box({});
     box->setCardStyle(contentScale, 1.0F, Style::popupBordersEnabled());
+    box->setBorderOpacityKind(Style::BorderKind::Popup);
     box->setStyleRadius(Style::radiusLg, contentScale);
     box->setPosition(geometry.contentX(), geometry.contentY());
     box->setFrameSize(geometry.contentWidth, geometry.contentHeight);

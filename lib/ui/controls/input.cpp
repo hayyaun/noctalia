@@ -423,6 +423,8 @@ Input::Input() {
     applyVisualState();
   });
   m_inputBordersConn = Style::inputBordersChanged().connect([this] { applyVisualState(); });
+  m_focusRingConn = Style::focusRingWidthChanged().connect([this] { applyVisualState(); });
+  m_borderOpacityConn = Style::borderOpacityChanged(Style::BorderKind::Input).connect([this] { applyVisualState(); });
   m_radiusConn = Style::cornerRadiusChanged().connect([this] { applyVisualState(); });
 }
 
@@ -1816,7 +1818,7 @@ void Input::applyVisualState() {
 
     float resolvedBorderWidth = 0.0F;
     if (focused) {
-      resolvedBorderWidth = Style::focusRingWidth;
+      resolvedBorderWidth = Style::focusRingWidth();
     } else if (Style::inputBordersEnabled()) {
       resolvedBorderWidth = Style::borderWidth;
     }
@@ -1824,11 +1826,12 @@ void Input::applyVisualState() {
     m_background->setStyle(
         RoundedRectStyle{
             .fill = fill,
-            .border = border,
+            .border = (m_invalid || focused) ? border : Style::applyBorderOpacity(border, Style::BorderKind::Input),
             .fillMode = FillMode::Solid,
             .radius = Style::scaledRadius(m_frameRadius, chromeScale),
             .softness = 1.0F,
             .borderWidth = resolvedBorderWidth,
+            .preserveCircularCaps = false,
         }
     );
   } else if (m_background != nullptr) {

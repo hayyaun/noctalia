@@ -1206,6 +1206,7 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
           .width = iconSize,
           .height = iconSize,
       });
+      image->setIsAppIcon(hasRawPixels || !task.icon.symbolic);
       if (!hasRawPixels && task.icon.symbolic) {
         image->setForegroundTint(widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface)));
       } else {

@@ -1451,6 +1451,7 @@ void WorkspacesWidget::syncActiveWindowIcon(Renderer& renderer, Item& item) {
   }
 
   item.showIcon = true;
+  item.icon->setIsAppIcon(true);
   item.icon->setAppIconColorization(
       effectiveShellAppIconColorizationTint(m_configService.config().shell, m_colorizeIcons)
   );

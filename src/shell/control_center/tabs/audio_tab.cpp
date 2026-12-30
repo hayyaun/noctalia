@@ -964,7 +964,10 @@ namespace {
 
   class ProgramVolumeRow : public Flex {
   public:
-    void setIconColorization(std::optional<ColorSpec> tint) { m_icon->setAppIconColorization(tint); }
+    void setIconColorization(std::optional<ColorSpec> tint) {
+      m_icon->setIsAppIcon(true);
+      m_icon->setAppIconColorization(tint);
+    }
 
     ProgramVolumeRow(
         PipeWireService* audio, std::uint32_t id, float sliderMax, float scale,

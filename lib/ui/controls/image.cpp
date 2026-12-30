@@ -125,11 +125,44 @@ void Image::bindRenderer(Renderer& renderer) { m_renderer = &renderer; }
 void Image::setRadius(float radius) {
   m_styleRadius.reset();
   m_radiusConn.reset();
-  if (m_radius == radius) {
+  m_preserveCircularCaps = true;
+  m_radius = radius;
+  applyAppIconShape();
+}
+
+void Image::setPreserveCircularCaps(bool preserve) {
+  m_preserveCircularCaps = preserve;
+  applyAppIconShape();
+}
+
+void Image::setIsAppIcon(bool enabled) {
+  if (m_isAppIcon == enabled) {
     return;
   }
-  m_radius = radius;
+  m_isAppIcon = enabled;
+  if (enabled) {
+    m_iconShapeConn = Style::appIconShapeChanged().connect([this] { applyAppIconShape(); });
+  } else {
+    m_iconShapeConn.reset();
+  }
+  applyAppIconShape();
+}
+
+void Image::applyAppIconShape() {
+  const bool squircle = m_isAppIcon && Style::squircleAppIcons();
+  // A full-radius exponent-four superellipse follows the icon's actual frame,
+  // independently of the global styled-control corner radius and smoothing.
+  const float radius = squircle ? std::min(m_image->width(), m_image->height()) * 0.5F : m_radius;
+  const float smoothing = squircle ? 1.0F : kInheritCornerSmoothing;
+  const bool preserveCaps = !squircle && m_preserveCircularCaps;
+  if (m_image->radius() == radius
+      && m_image->cornerSmoothing() == smoothing
+      && m_image->preserveCircularCaps() == preserveCaps) {
+    return;
+  }
   m_image->setRadius(radius);
+  m_image->setCornerSmoothing(smoothing);
+  m_image->setPreserveCircularCaps(preserveCaps);
   markPaintDirty();
 }
 
@@ -147,8 +180,8 @@ void Image::applyStyleRadius() {
     return;
   }
   m_radius = Style::scaledRadius(*m_styleRadius, m_styleRadiusScale);
-  m_image->setRadius(m_radius);
-  markPaintDirty();
+  m_preserveCircularCaps = false;
+  applyAppIconShape();
 }
 
 void Image::setScrim(const ImageScrim& scrim) { m_image->setScrim(scrim); }
@@ -557,6 +590,9 @@ void Image::updateLayout() {
   }
   m_image->setPosition(m_padding, m_padding);
   m_image->setFrameSize(paddedWidth, paddedHeight);
+  if (m_isAppIcon && Style::squircleAppIcons()) {
+    applyAppIconShape();
+  }
   m_image->setTextureSize(m_texture.width, m_texture.height);
   m_image->setFitMode(toFitMode(m_fit));
 }

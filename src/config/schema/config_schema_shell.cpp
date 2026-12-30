@@ -413,11 +413,17 @@ namespace noctalia::config::schema {
   const Schema<ShellConfig>& shellSchema() {
     static const Schema<ShellConfig> s = {
         field(&ShellConfig::cornerRadiusScale, "corner_radius_scale", kCornerRadiusScaleRange),
+        field(&ShellConfig::cornerSmoothing, "corner_smoothing", kUnitRange),
         field(&ShellConfig::buttonBorders, "button_borders"),
+        field(&ShellConfig::buttonBorderOpacity, "button_border_opacity", kUnitRange),
         field(&ShellConfig::inputBorders, "input_borders"),
+        field(&ShellConfig::focusRingWidth, "focus_ring_width", kFocusRingWidthRange),
+        field(&ShellConfig::inputBorderOpacity, "input_border_opacity", kUnitRange),
         field(&ShellConfig::popupBorders, "popup_borders"),
+        field(&ShellConfig::popupBorderOpacity, "popup_border_opacity", kUnitRange),
         field(&ShellConfig::popupShadows, "popup_shadows"),
         field(&ShellConfig::cardBorders, "card_borders"),
+        field(&ShellConfig::cardBorderOpacity, "card_border_opacity", kUnitRange),
         field(&ShellConfig::showCloseButtons, "show_close_buttons"),
         // font_family is trimmed; empty follows the system font (text::resolveFontFamily).
         custom<ShellConfig>(
@@ -457,6 +463,7 @@ namespace noctalia::config::schema {
         field(&ShellConfig::settingsWindowTranslucent, "settings_window_translucent"),
         field(&ShellConfig::showLocation, "show_location"),
         enumField(&ShellConfig::appIconSource, "app_icon_source", kAppIconSources),
+        enumField(&ShellConfig::appIconShape, "app_icon_shape", kAppIconShapes),
         colorSpecField(&ShellConfig::appIconColor, "app_icon_color", /*alwaysEmit=*/false),
         field(&ShellConfig::launchAppsAsSystemdServices, "launch_apps_as_systemd_services"),
         field(&ShellConfig::launchAppsCustomCommand, "launch_apps_custom_command"),

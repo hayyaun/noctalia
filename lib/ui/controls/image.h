@@ -55,6 +55,9 @@ public:
   ~Image() override;
 
   void setRadius(float radius);
+  void setPreserveCircularCaps(bool preserve);
+  // Mark application artwork explicitly; normal images and status glyphs are unaffected.
+  void setIsAppIcon(bool enabled);
   // Bind the rounded corner radius to the live corner-radius scale. The stored
   // base radius (times the local surface scale) is reapplied whenever the global
   // scale changes, until an explicit setRadius takes over again.
@@ -116,6 +119,7 @@ private:
   void applyPalette();
   void updateLayout();
   void applyStyleRadius();
+  void applyAppIconShape();
   void setTexture(TextureHandle handle, bool owned);
   void releaseOwnedTexture();
 
@@ -153,6 +157,9 @@ private:
   bool m_rawBakedLight = false;
 
   float m_radius = 0.0F;
+  bool m_preserveCircularCaps = true;
+  bool m_isAppIcon = false;
+  std::optional<Signal<>::ScopedConnection> m_iconShapeConn;
   std::optional<float> m_styleRadius;
   std::optional<Signal<>::ScopedConnection> m_radiusConn;
   float m_styleRadiusScale = 1.0F;

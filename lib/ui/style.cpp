@@ -3,10 +3,20 @@
 #include "render/core/render_styles.h"
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 
 namespace {
 
   float g_cornerRadiusScale = 1.0F;
+  bool g_squircleAppIcons = false;
+  float g_focusRingWidth = Style::defaultFocusRingWidth;
+  constexpr std::size_t kBorderKindCount = static_cast<std::size_t>(Style::BorderKind::Popup) + 1U;
+  std::array<float, kBorderKindCount> g_borderOpacities = [] {
+    std::array<float, kBorderKindCount> values{};
+    values.fill(1.0F);
+    return values;
+  }();
   bool g_buttonBordersEnabled = true;
   bool g_inputBordersEnabled = true;
   bool g_popupBordersEnabled = true;
@@ -22,7 +32,10 @@ namespace Style {
   float cornerRadiusScale() noexcept { return g_cornerRadiusScale; }
 
   void setCornerRadiusScale(float scale) {
-    const float clamped = std::clamp(scale, 0.0F, 2.0F);
+    if (!std::isfinite(scale)) {
+      return;
+    }
+    const float clamped = std::clamp(scale, 0.0F, 4.0F);
     if (g_cornerRadiusScale == clamped) {
       return;
     }
@@ -33,6 +46,66 @@ namespace Style {
   Signal<>& cornerRadiusChanged() {
     static Signal<> signal;
     return signal;
+  }
+
+  bool squircleAppIcons() noexcept { return g_squircleAppIcons; }
+
+  bool setSquircleAppIcons(bool enabled) {
+    if (g_squircleAppIcons == enabled) {
+      return false;
+    }
+    g_squircleAppIcons = enabled;
+    appIconShapeChanged().emit();
+    return true;
+  }
+
+  Signal<>& appIconShapeChanged() {
+    static Signal<> signal;
+    return signal;
+  }
+
+  float focusRingWidth() noexcept { return g_focusRingWidth; }
+
+  void setFocusRingWidth(float width) {
+    if (!std::isfinite(width)) {
+      return;
+    }
+    const float clamped = std::clamp(width, 1.0F, 4.0F);
+    if (g_focusRingWidth == clamped) {
+      return;
+    }
+    g_focusRingWidth = clamped;
+    focusRingWidthChanged().emit();
+  }
+
+  Signal<>& focusRingWidthChanged() {
+    static Signal<> signal;
+    return signal;
+  }
+
+  float borderOpacity(BorderKind kind) noexcept { return g_borderOpacities[static_cast<std::size_t>(kind)]; }
+
+  void setBorderOpacity(BorderKind kind, float opacity) {
+    if (kind == BorderKind::Fixed || !std::isfinite(opacity)) {
+      return;
+    }
+    const float clamped = std::clamp(opacity, 0.0F, 1.0F);
+    auto& current = g_borderOpacities[static_cast<std::size_t>(kind)];
+    if (current == clamped) {
+      return;
+    }
+    current = clamped;
+    borderOpacityChanged(kind).emit();
+  }
+
+  Signal<>& borderOpacityChanged(BorderKind kind) {
+    static std::array<Signal<>, kBorderKindCount> signals;
+    return signals[static_cast<std::size_t>(kind)];
+  }
+
+  Color applyBorderOpacity(Color color, BorderKind kind) noexcept {
+    color.a *= borderOpacity(kind);
+    return color;
   }
 
   bool buttonBordersEnabled() noexcept { return g_buttonBordersEnabled; }

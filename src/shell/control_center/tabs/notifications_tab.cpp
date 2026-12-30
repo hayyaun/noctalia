@@ -524,6 +524,7 @@ namespace {
       const float iconPx = kHistoryIconSize * m_scale;
       m_iconSlot->setSize(iconPx, iconPx);
 
+      m_image->setIsAppIcon(entry.notification.iconIsAppIcon && !entry.notification.imageData.has_value());
       m_image->setAppIconColorization(
           entry.notification.iconIsAppIcon && !entry.notification.imageData.has_value() ? iconTint : std::nullopt
       );

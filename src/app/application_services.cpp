@@ -584,11 +584,16 @@ void Application::initStyleThemeAndWayland() {
   };
   auto applyStyleConfig = [this] {
     Style::setCornerRadiusScale(m_configService.config().shell.cornerRadiusScale);
+    Style::setFocusRingWidth(m_configService.config().shell.focusRingWidth);
     Style::setButtonBordersEnabled(m_configService.config().shell.buttonBorders);
+    Style::setBorderOpacity(Style::BorderKind::Button, m_configService.config().shell.buttonBorderOpacity);
     Style::setInputBordersEnabled(m_configService.config().shell.inputBorders);
+    Style::setBorderOpacity(Style::BorderKind::Input, m_configService.config().shell.inputBorderOpacity);
     Style::setPopupBordersEnabled(m_configService.config().shell.popupBorders);
+    Style::setBorderOpacity(Style::BorderKind::Popup, m_configService.config().shell.popupBorderOpacity);
     Style::setPopupShadowsEnabled(m_configService.config().shell.popupShadows);
     Style::setCardBordersEnabled(m_configService.config().shell.cardBorders);
+    Style::setBorderOpacity(Style::BorderKind::Card, m_configService.config().shell.cardBorderOpacity);
     Style::setCloseButtonsEnabled(m_configService.config().shell.showCloseButtons);
   };
   auto applyPasswordMaskStyle = [this] {
@@ -604,7 +609,7 @@ void Application::initStyleThemeAndWayland() {
   applyStyleConfig();
   applyPasswordMaskStyle();
   applyInputConfig();
-  m_cornerRadiusConn = Style::cornerRadiusChanged().connect([this] {
+  const auto refreshCornerAppearance = [this] {
     // Radius changes need a repaint everywhere; panels, bar, and desktop widgets also
     // recompute derived geometry or custom-node radii during layout.
     m_bar.refresh();
@@ -613,6 +618,23 @@ void Application::initStyleThemeAndWayland() {
     m_osdOverlay.requestLayout();
     m_panelManager.requestLayout();
     m_panelManager.refresh();
+  };
+  m_cornerRadiusConn = Style::cornerRadiusChanged().connect(refreshCornerAppearance);
+  Style::setSquircleAppIcons(m_configService.config().shell.appIconShape == AppIconShape::SQUIRCLE);
+  m_renderContext.setCornerSmoothing(m_configService.config().shell.cornerSmoothing);
+  m_configService.addReloadCallback([this, refreshCornerAppearance] {
+    const bool iconShapeChanged =
+        Style::setSquircleAppIcons(m_configService.config().shell.appIconShape == AppIconShape::SQUIRCLE);
+    if (m_renderContext.setCornerSmoothing(m_configService.config().shell.cornerSmoothing) || iconShapeChanged) {
+      refreshCornerAppearance();
+      m_settingsWindow.requestRedraw();
+      m_dock.refresh();
+    }
+  });
+  m_focusRingConn = Style::focusRingWidthChanged().connect([this] {
+    m_bar.refresh();
+    m_panelManager.refresh();
+    m_desktopWidgetsController.requestLayout();
   });
   m_httpClient.setOfflineMode(m_configService.config().shell.offlineMode);
   m_scriptApi.setConfigSnapshot(m_configService.configTable());

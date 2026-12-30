@@ -245,6 +245,7 @@ void ActiveWindowWidget::syncState(Renderer& renderer) {
   applyTitleScrollMode(m_title->visible());
   m_title->measure(renderer);
 
+  m_icon->setIsAppIcon(true);
   m_icon->setAppIconColorization(effectiveShellAppIconColorizationTint(m_config.config().shell, m_colorizeIcons));
   if (iconPath != m_lastIconPath) {
     m_lastIconPath = iconPath;

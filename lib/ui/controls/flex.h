@@ -56,6 +56,7 @@ public:
   void setFill(const Color& color);
   void clearFill();
   void setRadius(float radius);
+  void setPreserveCircularCaps(bool preserve);
   void clearRadius();
   void setRadii(const Radii& radii);
   // Bind the background radius to the live corner-radius scale. The stored base
@@ -67,6 +68,8 @@ public:
   // Explicit fixed color.
   void setBorder(const Color& color, float width);
   void clearBorder();
+  // Bind the ordinary border to one of the shell's semantic outline opacities.
+  void setBorderOpacityKind(Style::BorderKind kind);
   void setSoftness(float softness);
 
   // Default app card chrome: filled surface variant with a soft outline.
@@ -137,6 +140,8 @@ private:
   ColorSpec m_fill = clearColorSpec();
   ColorSpec m_border = clearColorSpec();
   Signal<>::ScopedConnection m_paletteConn;
+  Signal<>::ScopedConnection m_borderOpacityConn;
+  Style::BorderKind m_borderOpacityKind = Style::BorderKind::Fixed;
   std::optional<Radii> m_styleRadii;
   std::optional<Signal<>::ScopedConnection> m_radiusConn;
   float m_styleRadiusScale = 1.0F;

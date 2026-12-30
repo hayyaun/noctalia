@@ -3,6 +3,7 @@
 #include "render/core/renderer.h"
 #include "render/core/texture_manager.h"
 #include "render/scene/glyph_node.h"
+#include "render/scene/image_node.h"
 #include "render/scene/input_area.h"
 #include "render/scene/rect_node.h"
 #include "render/scene/ring_node.h"
@@ -382,6 +383,182 @@ int main() {
 
     Style::setButtonBordersEnabled(true);
     TEST_CHECK(backgroundBorderWidth() == 4.0F);
+
+    // Focus outlines respond in place, independently of the resting custom border.
+    button.setKeyboardFocusHint(true);
+    TEST_CHECK(backgroundBorderWidth() == Style::defaultFocusRingWidth);
+    Style::setFocusRingWidth(1.0F);
+    TEST_CHECK(backgroundBorderWidth() == 1.0F);
+    Style::setButtonBordersEnabled(false);
+    TEST_CHECK(backgroundBorderWidth() == 1.0F);
+    button.setKeyboardFocusHint(false);
+    TEST_CHECK(backgroundBorderWidth() == 0.0F);
+    Style::setButtonBordersEnabled(true);
+    TEST_CHECK(backgroundBorderWidth() == 4.0F);
+    Style::setFocusRingWidth(Style::defaultFocusRingWidth);
+  }
+
+  // Live radius scaling applies to existing controls and cards, not explicit radii.
+  {
+    Style::setCornerRadiusScale(1.0F);
+    Button button;
+    const auto buttonRadius = [&button] {
+      for (const auto& child : button.children()) {
+        if (const auto* rect = dynamic_cast<const RectNode*>(child.get())) {
+          return rect->style().radius.tl;
+        }
+      }
+      return -1.0F;
+    };
+    Box card;
+    card.setCardStyle();
+    Box fixed;
+    fixed.setRadius(5.0F);
+    TEST_CHECK(buttonRadius() == Style::radiusMd);
+    TEST_CHECK(card.style().radius.tl == Style::radiusXl);
+    Style::setCornerRadiusScale(4.0F);
+    TEST_CHECK(buttonRadius() == Style::radiusMd * 4.0F);
+    TEST_CHECK(card.style().radius.tl == Style::radiusXl * 4.0F);
+    TEST_CHECK(fixed.style().radius.tl == 5.0F);
+    Style::setCornerRadiusScale(9.0F);
+    TEST_CHECK(Style::cornerRadiusScale() == 4.0F);
+    Style::setCornerRadiusScale(std::numeric_limits<float>::quiet_NaN());
+    TEST_CHECK(Style::cornerRadiusScale() == 4.0F);
+    Style::setCornerRadiusScale(0.0F);
+    TEST_CHECK(buttonRadius() == 0.0F);
+    TEST_CHECK(card.style().radius.tl == 0.0F);
+    Style::setCornerRadiusScale(1.0F);
+  }
+
+  // App artwork uses its own live shape, preserving ordinary images and restoring explicit radius.
+  {
+    Style::setSquircleAppIcons(false);
+    Image app;
+    Image ordinary;
+    app.setSize(40.0F, 40.0F);
+    app.setPadding(2.0F);
+    app.setRadius(4.0F);
+    ordinary.setSize(40.0F, 40.0F);
+    ordinary.setRadius(5.0F);
+    app.setIsAppIcon(true);
+    const auto* appNode = dynamic_cast<const ImageNode*>(app.children().front().get());
+    const auto* ordinaryNode = dynamic_cast<const ImageNode*>(ordinary.children().front().get());
+    TEST_CHECK(appNode != nullptr && ordinaryNode != nullptr);
+    TEST_CHECK(appNode->radius() == 4.0F);
+    TEST_CHECK(Style::setSquircleAppIcons(true));
+    TEST_CHECK(!Style::setSquircleAppIcons(true));
+    TEST_CHECK(appNode->radius() == 18.0F && appNode->cornerSmoothing() == 1.0F && !appNode->preserveCircularCaps());
+    TEST_CHECK(ordinaryNode->radius() == 5.0F && ordinaryNode->cornerSmoothing() == kInheritCornerSmoothing);
+    app.setFrameSize(24.0F, 24.0F);
+    TEST_CHECK(appNode->radius() == 10.0F);
+    app.setRadius(3.0F);
+    TEST_CHECK(appNode->radius() == 10.0F);
+    app.setIsAppIcon(false);
+    TEST_CHECK(appNode->radius() == 3.0F && appNode->preserveCircularCaps());
+    app.setIsAppIcon(true);
+    TEST_CHECK(appNode->radius() == 10.0F);
+    TEST_CHECK(Style::setSquircleAppIcons(false));
+    TEST_CHECK(appNode->radius() == 3.0F && appNode->cornerSmoothing() == kInheritCornerSmoothing);
+  }
+
+  // Each outline family multiplies its original alpha without affecting fill,
+  // focus, selection, errors or fixed-color decorative borders.
+  {
+    using Kind = Style::BorderKind;
+    const auto rectStyle = [](const Node& control) -> const RoundedRectStyle& {
+      for (const auto& child : control.children()) {
+        if (const auto* rect = dynamic_cast<const RectNode*>(child.get())) {
+          return rect->style();
+        }
+      }
+      std::abort();
+    };
+
+    for (const auto kind : {Kind::Button, Kind::Input, Kind::Card, Kind::Popup}) {
+      TEST_CHECK(Style::borderOpacity(kind) == 1.0F);
+    }
+
+    auto signalCount = 0;
+    auto conn = Style::borderOpacityChanged(Kind::Button).connect([&signalCount] { ++signalCount; });
+    const Color authored{0.25F, 0.5F, 0.75F, 0.5F};
+    TEST_CHECK(Style::applyBorderOpacity(authored, Kind::Button) == authored);
+
+    Button button;
+    Input input;
+    Select select;
+    Box card;
+    card.setCardStyle(1.0F, 0.5F, true);
+    Flex cardFlex;
+    cardFlex.setCardStyle(1.0F, 0.5F, true);
+    ScrollView cardScroll;
+    cardScroll.setCardStyle(1.0F, 0.5F, true);
+    Box popup;
+    popup.setCardStyle(1.0F, 0.5F, true);
+    popup.setBorderOpacityKind(Kind::Popup);
+    Box fixed;
+    fixed.setBorder(authored, 1.0F);
+
+    const auto buttonBefore = rectStyle(button);
+    const auto inputBefore = rectStyle(input);
+    const auto selectBefore = rectStyle(select);
+    const auto cardBefore = card.style();
+    const auto cardFlexBefore = rectStyle(cardFlex);
+    const auto cardScrollBefore = rectStyle(cardScroll);
+    const auto popupBefore = popup.style();
+
+    Style::setBorderOpacity(Kind::Button, 0.25F);
+    TEST_CHECK(signalCount == 1);
+    Style::setBorderOpacity(Kind::Button, 0.25F);
+    TEST_CHECK(signalCount == 1);
+    Style::setBorderOpacity(Kind::Button, std::numeric_limits<float>::quiet_NaN());
+    TEST_CHECK(signalCount == 1);
+    TEST_CHECK(Style::applyBorderOpacity(authored, Kind::Button) == rgba(0.25F, 0.5F, 0.75F, 0.125F));
+    TEST_CHECK(rectStyle(button).border.a == buttonBefore.border.a * 0.25F);
+    TEST_CHECK(rectStyle(button).fill == buttonBefore.fill);
+    TEST_CHECK(rectStyle(input).border == inputBefore.border);
+
+    button.setSelected(true);
+    TEST_CHECK(rectStyle(button).border == resolveColorSpec(colorSpecFromRole(ColorRole::Primary)));
+    TEST_CHECK(rectStyle(button).fill == resolveColorSpec(colorSpecFromRole(ColorRole::Primary)));
+    button.setSelected(false);
+    button.setKeyboardFocusHint(true);
+    TEST_CHECK(rectStyle(button).border == resolveColorSpec(focusRingColorSpec()));
+    button.setKeyboardFocusHint(false);
+
+    Style::setBorderOpacity(Kind::Input, 0.5F);
+    TEST_CHECK(rectStyle(input).border.a == inputBefore.border.a * 0.5F);
+    TEST_CHECK(rectStyle(input).fill == inputBefore.fill);
+    TEST_CHECK(rectStyle(select).border.a == selectBefore.border.a * 0.5F);
+    input.inputArea()->dispatchFocusGain();
+    TEST_CHECK(rectStyle(input).border == resolveColorSpec(focusRingColorSpec()));
+    input.inputArea()->dispatchFocusLoss();
+    input.setInvalid(true);
+    TEST_CHECK(rectStyle(input).border == resolveColorSpec(colorSpecFromRole(ColorRole::Error)));
+
+    Style::setBorderOpacity(Kind::Card, 0.75F);
+    TEST_CHECK(card.style().border.a == cardBefore.border.a * 0.75F);
+    TEST_CHECK(card.style().fill == cardBefore.fill);
+    TEST_CHECK(rectStyle(cardFlex).border.a == cardFlexBefore.border.a * 0.75F);
+    TEST_CHECK(rectStyle(cardScroll).border.a == cardScrollBefore.border.a * 0.75F);
+    TEST_CHECK(popup.style().border == popupBefore.border);
+
+    Style::setBorderOpacity(Kind::Popup, -1.0F);
+    TEST_CHECK(popup.style().border.a == 0.0F);
+    TEST_CHECK(popup.style().fill == popupBefore.fill);
+    TEST_CHECK(fixed.style().border == authored);
+    TEST_CHECK(card.style().border.a == cardBefore.border.a * 0.75F);
+
+    Style::setButtonBordersEnabled(false);
+    TEST_CHECK(rectStyle(button).borderWidth == 0.0F);
+    button.setKeyboardFocusHint(true);
+    TEST_CHECK(rectStyle(button).border == resolveColorSpec(focusRingColorSpec()));
+    TEST_CHECK(rectStyle(button).borderWidth > 0.0F);
+    Style::setButtonBordersEnabled(true);
+
+    for (const auto kind : {Kind::Button, Kind::Input, Kind::Card, Kind::Popup}) {
+      Style::setBorderOpacity(kind, 2.0F);
+      TEST_CHECK(Style::borderOpacity(kind) == 1.0F);
+    }
   }
 
   // Toggling a box's onClick across reconciles rebuilds it: a clickable box is
